@@ -39,7 +39,11 @@ CUIInventoryCellItem::CUIInventoryCellItem(CInventoryItem* itm)
         string32 layer_str;
         xr_sprintf(layer_str, "%u%s", i, detail::ICON_LAYER_FIELD);
         if (!pSettings->line_exist(itm->m_section_id, layer_str))
+        {
+            if (i == 0)
+                continue;
             break;
+        }
 
         cpcstr section = pSettings->r_string(itm->m_section_id, layer_str);
         if (!section)
@@ -149,11 +153,13 @@ void CUIInventoryCellItem::CreateLayer(pcstr section, Fvector2 offset, float sca
 {
     SIconLayer* layer = xr_new<SIconLayer>();
     layer->m_name = section;
+    layer->m_icon = nullptr;
     layer->offset = offset;
     //layer->m_color = color;
     layer->m_scale = scale;
     m_layers.push_back(layer);
 }
+
 
 CUIStatic* CUIInventoryCellItem::InitLayer(CUIStatic* s, pcstr section,
     Fvector2 addon_offset, bool b_rotate, float scale)
@@ -482,6 +488,8 @@ void CUIWeaponCellItem::SetTextureColor(u32 color)
 
 void CUIWeaponCellItem::OnAfterChild(CUIDragDropListEx* parent_list)
 {
+    inherited::OnAfterChild(parent_list);
+
     if (is_silencer() && GetIcon(eSilencer))
         InitAddon(GetIcon(eSilencer), object()->GetSilencerName().c_str(), m_addon_offset[eSilencer],
             parent_list->GetVerticalPlacement());

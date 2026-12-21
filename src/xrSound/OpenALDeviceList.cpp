@@ -29,6 +29,31 @@
 #include <al.h>
 #include <alc.h>
 
+namespace
+{
+xr_string ConvertDeviceNameToAnsi(pcstr utf8Name)
+{
+    if (!utf8Name || *utf8Name == '\0')
+        return "";
+#if defined(XR_PLATFORM_WINDOWS)
+    const int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8Name, -1, nullptr, 0);
+    if (wlen > 0)
+    {
+        xr_vector<wchar_t> wbuf(wlen);
+        MultiByteToWideChar(CP_UTF8, 0, utf8Name, -1, wbuf.data(), wlen);
+        const int alen = WideCharToMultiByte(CP_ACP, 0, wbuf.data(), -1, nullptr, 0, nullptr, nullptr);
+        if (alen > 0)
+        {
+            xr_vector<char> abuf(alen);
+            WideCharToMultiByte(CP_ACP, 0, wbuf.data(), -1, abuf.data(), alen, nullptr, nullptr);
+            return abuf.data();
+        }
+    }
+#endif
+    return utf8Name;
+}
+} // namespace
+
 ALDeviceList::ALDeviceList()
 {
     snd_device_id = (u32)-1;
@@ -57,7 +82,8 @@ void ALDeviceList::IterateAndAddDevicesString(pcstr devices)
                     alcGetIntegerv(device, ALC_MAJOR_VERSION, sizeof(int), &major);
                     alcGetIntegerv(device, ALC_MINOR_VERSION, sizeof(int), &minor);
 
-                    auto& addedDevice = m_devices.emplace_back(actualDeviceName, minor, major);
+                    const xr_string convertedName = ConvertDeviceNameToAnsi(actualDeviceName);
+                    auto& addedDevice = m_devices.emplace_back(convertedName.c_str(), minor, major);
 
                     if (alIsExtensionPresent("EAX5.0"))
                         addedDevice.props.eax = 5;
@@ -92,7 +118,8 @@ void ALDeviceList::Enumerate()
     {
         pcstr devices = (pstr)alcGetString(nullptr, ALC_ALL_DEVICES_SPECIFIER);
 
-        xr_strcpy(m_defaultDeviceName, alcGetString(nullptr, ALC_DEFAULT_ALL_DEVICES_SPECIFIER));
+        xr_strcpy(m_defaultDeviceName, ConvertDeviceNameToAnsi(alcGetString(nullptr, ALC_DEFAULT_ALL_DEVICES_SPECIFIER)).c_str());
+
         Log("SOUND: OpenAL: system default sound device name is", m_defaultDeviceName);
 
         IterateAndAddDevicesString(devices);
@@ -102,7 +129,7 @@ void ALDeviceList::Enumerate()
     {
         pcstr devices = (pstr)alcGetString(nullptr, ALC_DEVICE_SPECIFIER);
 
-        xr_strcpy(m_defaultDeviceName, alcGetString(nullptr, ALC_DEFAULT_DEVICE_SPECIFIER));
+        xr_strcpy(m_defaultDeviceName, ConvertDeviceNameToAnsi(alcGetString(nullptr, ALC_DEFAULT_DEVICE_SPECIFIER)).c_str());
         Log("SOUND: OpenAL: system default sound device name is", m_defaultDeviceName);
 
 #if defined(XR_PLATFORM_WINDOWS)

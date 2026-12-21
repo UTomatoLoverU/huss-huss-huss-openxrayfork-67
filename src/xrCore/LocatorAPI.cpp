@@ -953,16 +953,25 @@ void CLocatorAPI::setup_fs_path(pcstr fs_name)
 
 IReader* CLocatorAPI::setup_fs_ltx(pcstr fs_name)
 {
+    pcstr fs_file_name = FSLTX;
+    if (fs_name && *fs_name)
+        fs_file_name = fs_name;
+
+#if defined(XR_PLATFORM_WINDOWS)
+    if ((!fs_name || !*fs_name) &&
+        GetFileAttributesA(fs_file_name) == INVALID_FILE_ATTRIBUTES &&
+        GetFileAttributesA("..\\fsgame.ltx") != INVALID_FILE_ATTRIBUTES)
+    {
+        SetCurrentDirectoryA("..");
+    }
+#endif
+
     setup_fs_path(fs_name);
 
     // if (m_Flags.is(flTargetFolderOnly)) {
     // append_path ("$fs_root$", "", 0, FALSE);
     // return (0);
     // }
-
-    pcstr fs_file_name = FSLTX;
-    if (fs_name && *fs_name)
-        fs_file_name = fs_name;
 
     Log("using fs-ltx", fs_file_name);
 

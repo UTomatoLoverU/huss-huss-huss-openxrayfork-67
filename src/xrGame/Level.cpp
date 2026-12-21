@@ -194,6 +194,9 @@ CLevel::~CLevel()
         StopSaveDemo();
     }
     deinit_compression();
+    if (!GEnv.isDedicatedServer && GEnv.ScriptEngine && GEnv.ScriptEngine->lua())
+        lua_gc(GEnv.ScriptEngine->lua(), LUA_GCCOLLECT, 0);
+    Memory.mem_compact();
 }
 
 shared_str CLevel::name() const { return map_data.m_name; }

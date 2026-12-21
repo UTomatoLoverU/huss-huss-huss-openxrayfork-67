@@ -23,7 +23,7 @@ ENGINE_API bool g_bRendering = false;
 ENGINE_API bool g_bBenchmark = false;
 string512 g_sBenchmarkName;
 
-int ps_fps_limit = 501;
+int ps_fps_limit = 60;
 int ps_fps_limit_in_menu = 60;
 
 bool g_bLoaded = false;

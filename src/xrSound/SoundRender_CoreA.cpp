@@ -45,7 +45,7 @@ void CSoundRender_CoreA::_initialize()
     const ALDeviceDesc& deviceDesc = pDeviceList->GetDeviceDesc(snd_device_id);
 
     // OpenAL device
-    pDevice = alcOpenDevice(deviceDesc.name);
+    pDevice = alcOpenDevice(deviceDesc.name_utf8);
     if (!pDevice)
     {
         Log("! SOUND: OpenAL: Failed to create device.");

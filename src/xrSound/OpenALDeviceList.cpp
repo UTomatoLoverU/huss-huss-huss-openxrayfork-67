@@ -83,7 +83,7 @@ void ALDeviceList::IterateAndAddDevicesString(pcstr devices)
                     alcGetIntegerv(device, ALC_MINOR_VERSION, sizeof(int), &minor);
 
                     const xr_string convertedName = ConvertDeviceNameToAnsi(actualDeviceName);
-                    auto& addedDevice = m_devices.emplace_back(convertedName.c_str(), minor, major);
+                    auto& addedDevice = m_devices.emplace_back(convertedName.c_str(), actualDeviceName, minor, major);
 
                     if (alIsExtensionPresent("EAX5.0"))
                         addedDevice.props.eax = 5;
@@ -200,6 +200,11 @@ void ALDeviceList::Enumerate()
 pcstr ALDeviceList::GetDeviceName(size_t index) const
 {
     return m_devices[index].name;
+}
+
+pcstr ALDeviceList::GetDeviceNameUTF8(size_t index) const
+{
+    return m_devices[index].name_utf8;
 }
 
 void ALDeviceList::SelectBestDevice()

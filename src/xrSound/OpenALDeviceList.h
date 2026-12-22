@@ -5,6 +5,7 @@
 struct ALDeviceDesc
 {
     string256 name = { 0 };
+    string256 name_utf8 = { 0 };
     int minor_ver;
     int major_ver;
     union ESndProps
@@ -20,9 +21,10 @@ struct ALDeviceDesc
         u16 storage;
     };
     ESndProps props;
-    ALDeviceDesc(pcstr nm, int mn, int mj)
+    ALDeviceDesc(pcstr nm, pcstr nm_utf8, int mn, int mj)
     {
         xr_strcpy(name, nm);
+        xr_strcpy(name_utf8, nm_utf8);
         minor_ver = mn;
         major_ver = mj;
         props.storage = 0;
@@ -48,6 +50,9 @@ public:
 
     [[nodiscard]]
     pcstr GetDeviceName(size_t index) const;
+
+    [[nodiscard]]
+    pcstr GetDeviceNameUTF8(size_t index) const;
 
     void GetDeviceVersion(size_t index, int* major, int* minor);
 
